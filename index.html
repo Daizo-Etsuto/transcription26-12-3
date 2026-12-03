@@ -20,7 +20,7 @@
     }
     * { box-sizing: border-box; }
     body {
-    <script>
+<script>
 // ==========================================
 // 【利用制限の設定（日本時間 JST）】
 // ==========================================
@@ -35,8 +35,7 @@ const ACCESS_LIMIT_CONFIG = {
 };
 // ==========================================
 
-(function checkJstAccessLimit() {
-  // 端末のタイムゾーンに関わらず日本時間（JST = UTC+9）を算出
+(function setupJstAccessLimit() {
   const nowUtc = Date.now();
   const jstDate = new Date(nowUtc + 9 * 60 * 60 * 1000);
 
@@ -45,6 +44,13 @@ const ACCESS_LIMIT_CONFIG = {
   const day = String(jstDate.getUTCDate()).padStart(2, "0");
   const todayStr = `${year}-${month}-${day}`;
   const currentHour = jstDate.getUTCHours();
+
+  const endLabel =
+    ACCESS_LIMIT_CONFIG.endHour === 24
+      ? "午後12時（24:00）"
+      : `${ACCESS_LIMIT_CONFIG.endHour}時`;
+
+  const infoText = `利用期限：${ACCESS_LIMIT_CONFIG.expiryDate} まで ／ 利用時間（JST）：${ACCESS_LIMIT_CONFIG.startHour}時～${endLabel}`;
 
   let blockTitle = "";
   let blockMessage = "";
@@ -55,14 +61,17 @@ const ACCESS_LIMIT_CONFIG = {
     blockMessage = `この教材の利用期限（${ACCESS_LIMIT_CONFIG.expiryDate} まで）を過ぎているため、現在は利用できません。`;
   }
   // ② 利用時間帯のチェック（6時以上 24時未満）
-  else if (currentHour < ACCESS_LIMIT_CONFIG.startHour || currentHour >= ACCESS_LIMIT_CONFIG.endHour) {
+  else if (
+    currentHour < ACCESS_LIMIT_CONFIG.startHour ||
+    currentHour >= ACCESS_LIMIT_CONFIG.endHour
+  ) {
     blockTitle = "現在は利用時間外です";
-    blockMessage = `利用可能時間は 午前${ACCESS_LIMIT_CONFIG.startHour}時 ～ 午後12時（深夜0時）まで（日本時間）です。\n時間になってから再度アクセスしてください。`;
+    blockMessage = `利用可能時間は 午前${ACCESS_LIMIT_CONFIG.startHour}時 ～ ${endLabel} まで（日本時間）です。\n時間になってから再度アクセスしてください。`;
   }
 
-  if (blockTitle) {
-    // 画面全体をロック画面に差し替えて操作・音声再生を停止
-    window.addEventListener("DOMContentLoaded", function () {
+  window.addEventListener("DOMContentLoaded", function () {
+    // 制限に引っかかっている場合は画面全体をロック
+    if (blockTitle) {
       document.body.innerHTML = `
         <div style="
           min-height: 100vh;
@@ -88,8 +97,25 @@ const ACCESS_LIMIT_CONFIG = {
           </div>
         </div>
       `;
-    });
-  }
+      return;
+    }
+
+    // 利用可能時は、セット選択（<select>）の右隣に小さめの注記を表示
+    const selectEl = document.querySelector("select");
+    if (selectEl) {
+      const badge = document.createElement("span");
+      badge.textContent = infoText;
+      badge.style.cssText = [
+        "margin-left: 10px",
+        "font-size: 12px",
+        "color: #5f6368",
+        "vertical-align: middle",
+        "line-height: 1.4",
+        "display: inline-block"
+      ].join(";");
+      selectEl.insertAdjacentElement("afterend", badge);
+    }
+  });
 })();
 </script>  margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
