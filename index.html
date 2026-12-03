@@ -20,7 +20,78 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
+    <script>
+// ==========================================
+// 【利用制限の設定（日本時間 JST）】
+// ==========================================
+const ACCESS_LIMIT_CONFIG = {
+  // ① 利用期限（この日の 23:59:59 まで利用可能）
+  expiryDate: "2027-02-27",
+
+  // ② 利用可能時間帯（日本時間・24時間表記）
+  // 例: 午前6時 ～ 午後12時（深夜0時）まで → startHour: 6, endHour: 24
+  startHour: 6,
+  endHour: 24
+};
+// ==========================================
+
+(function checkJstAccessLimit() {
+  // 端末のタイムゾーンに関わらず日本時間（JST = UTC+9）を算出
+  const nowUtc = Date.now();
+  const jstDate = new Date(nowUtc + 9 * 60 * 60 * 1000);
+
+  const year = jstDate.getUTCFullYear();
+  const month = String(jstDate.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(jstDate.getUTCDate()).padStart(2, "0");
+  const todayStr = `${year}-${month}-${day}`;
+  const currentHour = jstDate.getUTCHours();
+
+  let blockTitle = "";
+  let blockMessage = "";
+
+  // ① 利用期限のチェック
+  if (todayStr > ACCESS_LIMIT_CONFIG.expiryDate) {
+    blockTitle = "利用期限が終了しました";
+    blockMessage = `この教材の利用期限（${ACCESS_LIMIT_CONFIG.expiryDate} まで）を過ぎているため、現在は利用できません。`;
+  }
+  // ② 利用時間帯のチェック（6時以上 24時未満）
+  else if (currentHour < ACCESS_LIMIT_CONFIG.startHour || currentHour >= ACCESS_LIMIT_CONFIG.endHour) {
+    blockTitle = "現在は利用時間外です";
+    blockMessage = `利用可能時間は 午前${ACCESS_LIMIT_CONFIG.startHour}時 ～ 午後12時（深夜0時）まで（日本時間）です。\n時間になってから再度アクセスしてください。`;
+  }
+
+  if (blockTitle) {
+    // 画面全体をロック画面に差し替えて操作・音声再生を停止
+    window.addEventListener("DOMContentLoaded", function () {
+      document.body.innerHTML = `
+        <div style="
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #f5f7fa;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          padding: 20px;
+          box-sizing: border-box;
+        ">
+          <div style="
+            max-width: 440px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 28px 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            text-align: center;
+          ">
+            <h2 style="margin: 0 0 12px; font-size: 20px; color: #d93025;">${blockTitle}</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.7; color: #333333; white-space: pre-line;">${blockMessage}</p>
+          </div>
+        </div>
+      `;
+    });
+  }
+})();
+</script>  margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
