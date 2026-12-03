@@ -55,13 +55,10 @@ const ACCESS_LIMIT_CONFIG = {
   let blockTitle = "";
   let blockMessage = "";
 
-  // ① 利用期限のチェック
   if (todayStr > ACCESS_LIMIT_CONFIG.expiryDate) {
     blockTitle = "利用期限が終了しました";
     blockMessage = `この教材の利用期限（${ACCESS_LIMIT_CONFIG.expiryDate} まで）を過ぎているため、現在は利用できません。`;
-  }
-  // ② 利用時間帯のチェック（6時以上 24時未満）
-  else if (
+  } else if (
     currentHour < ACCESS_LIMIT_CONFIG.startHour ||
     currentHour >= ACCESS_LIMIT_CONFIG.endHour
   ) {
@@ -69,8 +66,9 @@ const ACCESS_LIMIT_CONFIG = {
     blockMessage = `利用可能時間は 午前${ACCESS_LIMIT_CONFIG.startHour}時 ～ ${endLabel} まで（日本時間）です。\n時間になってから再度アクセスしてください。`;
   }
 
-  window.addEventListener("DOMContentLoaded", function () {
-    // 制限に引っかかっている場合は画面全体をロック
+  function renderAfterLoad() {
+    if (!document.body) return;
+
     if (blockTitle) {
       document.body.innerHTML = `
         <div style="
@@ -100,23 +98,36 @@ const ACCESS_LIMIT_CONFIG = {
       return;
     }
 
-    // 利用可能時は、セット選択（<select>）の右隣に小さめの注記を表示
+    if (document.getElementById("jst-access-limit-badge")) return;
+
+    const badge = document.createElement("span");
+    badge.id = "jst-access-limit-badge";
+    badge.textContent = infoText;
+    badge.style.cssText = [
+      "margin-left: 10px",
+      "font-size: 12px",
+      "color: #5f6368",
+      "vertical-align: middle",
+      "line-height: 1.4",
+      "display: inline-block"
+    ].join(";");
+
     const selectEl = document.querySelector("select");
     if (selectEl) {
-      const badge = document.createElement("span");
-      badge.textContent = infoText;
-      badge.style.cssText = [
-        "margin-left: 10px",
-        "font-size: 12px",
-        "color: #5f6368",
-        "vertical-align: middle",
-        "line-height: 1.4",
-        "display: inline-block"
-      ].join(";");
       selectEl.insertAdjacentElement("afterend", badge);
+    } else {
+      badge.style.margin = "8px 12px";
+      document.body.prepend(badge);
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", renderAfterLoad);
+  } else {
+    renderAfterLoad();
+  }
 })();
+</script>
 </script>  margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       background: var(--bg);
