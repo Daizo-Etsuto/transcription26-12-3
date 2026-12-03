@@ -223,7 +223,7 @@ const ACCESS_LIMIT_CONFIG = {
       ? "午後12時（24:00）"
       : `${ACCESS_LIMIT_CONFIG.endHour}時`;
 
-  const infoText = `利用期限：${ACCESS_LIMIT_CONFIG.expiryDate} まで ／ 利用時間（JST）：${ACCESS_LIMIT_CONFIG.startHour}時～${endLabel}`;
+  const infoHtml = `利用期限：${ACCESS_LIMIT_CONFIG.expiryDate} まで<br>利用時間（JST）：${ACCESS_LIMIT_CONFIG.startHour}時～${endLabel}`;
 
   let blockTitle = "";
   let blockMessage = "";
@@ -244,12 +244,12 @@ const ACCESS_LIMIT_CONFIG = {
 
     const badge = document.createElement("span");
     badge.id = "jst-access-limit-badge";
-    badge.textContent = infoText;
+    badge.innerHTML = infoHtml;
     badge.style.cssText = [
-      "margin-left: 6px",
-      "font-size: 12px",
+      "margin-left: 4px",
+      "font-size: 11px",
       "color: #5f6368",
-      "line-height: 1.4",
+      "line-height: 1.35",
       "display: inline-block",
       "vertical-align: middle"
     ].join(";");
